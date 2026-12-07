@@ -87,7 +87,7 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen pb-12">
+    <main id="main-content" className="min-h-screen pb-12">
       <NovaNav />
       <section className="shell pt-6 sm:pt-10">
         <div className="relative isolate overflow-hidden rounded-[28px] border border-violet-300/15 bg-[#0d172a]/90 px-5 py-8 shadow-2xl shadow-violet-950/15 sm:px-9 sm:py-12 lg:px-12 lg:py-14">
