@@ -7,6 +7,8 @@ import { supabase } from "@/lib/supabase";
 
 type Quest = { id: string; title: string; description: string; reward_points: number };
 type QuestSubmission = { quest_id: string; status: string };
+type AdminSubmission = { id: string; quest_id: string; user_id: string; status: string; evidence: string | null; submitted_at: string; quests?: { title: string; reward_points: number } | null };
+type ReferralRow = { id: string; referrer_id: string; referred_user_id: string; status: string; created_at: string; reward_points: number };
 
 export default function Home() {
   const [session, setSession] = useState<Session | null>(null);
@@ -25,6 +27,15 @@ export default function Home() {
   const [evidence, setEvidence] = useState<Record<string, string>>({});
   const [refCode, setRefCode] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [adminSubmissions, setAdminSubmissions] = useState<AdminSubmission[]>([]);
+  const [adminReferrals, setAdminReferrals] = useState<ReferralRow[]>([]);
+  const [newQuestTitle, setNewQuestTitle] = useState("");
+  const [newQuestDescription, setNewQuestDescription] = useState("");
+  const [newQuestReward, setNewQuestReward] = useState("50");
+  const [newQuestStatus, setNewQuestStatus] = useState("draft");
+  const [referralReward, setReferralReward] = useState("100");
+  const [walletAddress, setWalletAddress] = useState("");
+  const [walletNetwork, setWalletNetwork] = useState("");
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
@@ -76,6 +87,15 @@ export default function Home() {
       setRefCode(profile.data?.referral_code || "");
       setQuests((questRows.data || []) as Quest[]);
       setSubmissions((submissionRows.data || []) as QuestSubmission[]);
+      if (session.user.app_metadata?.role === "admin") {
+        const [pending, referrals] = await Promise.all([
+          supabase.from("quest_completions").select("id,quest_id,user_id,status,evidence,submitted_at,quests(title,reward_points)").eq("status","pending").order("submitted_at",{ascending:true}),
+          supabase.from("referral_rewards").select("id,referrer_id,referred_user_id,status,created_at,reward_points").eq("status","pending").order("created_at",{ascending:true})
+        ]);
+        if (!active) return;
+        setAdminSubmissions((pending.data || []) as unknown as AdminSubmission[]);
+        setAdminReferrals((referrals.data || []) as ReferralRow[]);
+      }
     }
     loadMemberData();
     return () => { active = false; };
@@ -134,6 +154,93 @@ export default function Home() {
     setBusy(false);
   }
 
+  async function signInWithGoogle() {
+    if (!supabase) return;
+    setBusy(true); setNotice("");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin }
+    });
+    if (error) setNotice(error.message);
+    setBusy(false);
+  }
+
+  async function createQuest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true); setNotice("");
+    const { data, error } = await supabase.rpc("admin_create_quest", {
+      p_title: newQuestTitle,
+      p_description: newQuestDescription,
+      p_reward: Number(newQuestReward),
+      p_status: newQuestStatus
+    });
+    if (error) setNotice(error.message);
+    else {
+      setNotice("Quest created successfully.");
+      setNewQuestTitle(""); setNewQuestDescription("");
+      const { data: rows } = await supabase.from("quests").select("id,title,description,reward_points").eq("status","active").order("created_at",{ascending:false});
+      setQuests((rows || []) as Quest[]);
+    }
+    setBusy(false);
+  }
+
+  async function reviewQuest(id: string, decision: "approved" | "rejected") {
+    if (!supabase) return;
+    setBusy(true); setNotice("");
+    const { error } = await supabase.rpc("admin_review_quest", { p_completion_id: id, p_decision: decision });
+    if (error) setNotice(error.message);
+    else {
+      setNotice("Quest submission " + decision + ".");
+      setAdminSubmissions(rows => rows.filter(row => row.id !== id));
+      if (decision === "approved") {
+        const { data } = await supabase.from("points_ledger").select("amount").eq("user_id", session?.user.id);
+        setBalance((data || []).reduce((sum, row) => sum + row.amount, 0));
+      }
+    }
+    setBusy(false);
+  }
+
+  async function reviewReferral(id: string, decision: "approved" | "rejected") {
+    if (!supabase) return;
+    setBusy(true); setNotice("");
+    const { error } = await supabase.rpc("admin_review_referral", {
+      p_referral_id: id, p_decision: decision,
+      p_reward_points: decision === "approved" ? Number(referralReward) : 0
+    });
+    if (error) setNotice(error.message);
+    else {
+      setNotice("Referral " + decision + ".");
+      setAdminReferrals(rows => rows.filter(row => row.id !== id));
+    }
+    setBusy(false);
+  }
+
+  async function connectWallet() {
+    type EthereumProvider = { request: (args: { method: string; params?: unknown[] }) => Promise<unknown> };
+    const provider = (window as Window & { ethereum?: EthereumProvider }).ethereum;
+    if (!provider) { setNotice("No EVM wallet detected. Install MetaMask or another compatible wallet first."); return; }
+    try {
+      const accounts = await provider.request({ method: "eth_requestAccounts" }) as string[];
+      const chain = await provider.request({ method: "eth_chainId" }) as string;
+      setWalletAddress(accounts?.[0] || "");
+      setWalletNetwork(chain === "0x14a34" ? "Base Sepolia" : "Other network");
+      if (chain !== "0x14a34") {
+        await provider.request({ method: "wallet_addEthereumChain", params: [{
+          chainId: "0x14a34", chainName: "Base Sepolia",
+          nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+          rpcUrls: ["https://sepolia.base.org"],
+          blockExplorerUrls: ["https://sepolia.basescan.org"]
+        }]});
+        await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x14a34" }] });
+        setWalletNetwork("Base Sepolia");
+      }
+      setNotice("Wallet connected. This is a testnet connection only; no transaction has been sent.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Wallet connection was cancelled or failed.");
+    }
+  }
+
   async function signOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
@@ -173,7 +280,7 @@ export default function Home() {
             <button disabled={busy} className="primary-btn w-full">{busy?"Please wait…":mode==="signup"?"Create my NOVA account":"Sign in to NOVA"}</button>
           </form>
           {notice && <p role="status" className="mt-4 rounded-xl border border-violet-300/20 bg-violet-300/10 p-3 text-sm text-violet-100">{notice}</p>}
-          <p className="muted mt-5 text-xs">Email confirmation may be required. Google sign-in will be added after its provider is configured.</p>
+          <button type="button" disabled={busy} onClick={signInWithGoogle} className="mt-3 w-full rounded-xl border border-white/15 py-3 text-sm font-semibold text-white">Continue with Google</button><p className="muted mt-4 text-xs">Google sign-in requires the NOVA Google OAuth credentials to be configured in Supabase.</p>
         </div>
       </section>
       : <><section id="dashboard" className="shell pt-7">
@@ -187,7 +294,14 @@ export default function Home() {
         {quests.length===0?<div className="panel p-5"><p className="text-sm font-semibold">No active quests yet</p><p className="muted mt-1 text-xs">New quests will appear here when the NOVA team publishes them.</p></div>:<div className="grid gap-3">{quests.map(q=>{const submitted=submissions.find(item=>item.quest_id===q.id);return <div key={q.id} className="panel p-5"><div className="flex items-start gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-300"><Sparkles size={20}/></div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">{q.title}</h3><span className="text-sm font-bold text-cyan-200">+{q.reward_points} NP</span></div><p className="muted mt-1 text-xs">{q.description}</p></div></div>{submitted?<p className="mt-4 rounded-xl border border-cyan-300/20 bg-cyan-300/10 p-3 text-xs text-cyan-100">Submission status: {submitted.status}. {submitted.status==="pending"?"Waiting for NOVA review.":submitted.status==="approved"?"Quest approved.":"Please contact the NOVA team for next steps."}</p>:<div className="mt-4 grid gap-3"><label className="grid gap-2 text-xs text-slate-300">Describe what you completed or paste an evidence link<textarea value={evidence[q.id]||""} onChange={e=>setEvidence(current=>({...current,[q.id]:e.target.value}))} maxLength={2000} rows={3} placeholder="Add your task evidence here…" className="w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-violet-400"/></label><button disabled={busy} onClick={()=>submitQuest(q.id)} className="primary-btn w-full sm:w-auto">{busy?"Submitting…":"Submit quest for review"}</button></div>}</div>})}</div>}
       </section>
       <section id="referrals" className="shell mt-8"><div className="panel flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6"><div className="flex gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-cyan-400/10 text-cyan-200"><Gift size={21}/></div><div><h2 className="font-bold">Your referral code</h2><p className="muted mt-1 text-xs">Share this code with friends. Rewards require verification.</p><p className="mt-2 font-mono text-lg font-bold tracking-widest text-cyan-200">{refCode||"Loading…"}</p></div></div><button onClick={()=>{if(refCode) navigator.clipboard?.writeText(refCode);}} disabled={!refCode} className="rounded-xl border border-white/10 px-4 py-3 text-xs font-semibold text-slate-200">Copy code</button></div></section>
-      </>}
+      </>
+
+      <section id="wallet" className="shell mt-8"><div className="panel flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-bold">Testnet wallet</h2><p className="muted mt-1 text-xs">Connect an EVM wallet to Base Sepolia. Never share your recovery phrase.</p>{walletAddress && <p className="mt-2 break-all font-mono text-xs text-cyan-200">{walletAddress} · {walletNetwork}</p>}</div><button onClick={connectWallet} className="primary-btn">{walletAddress?"Reconnect wallet":"Connect wallet"}</button></div></section>
+      {session.user.app_metadata?.role === "admin" && <section id="admin" className="shell mt-10"><div className="mb-4"><p className="text-xs font-bold tracking-[.2em] text-violet-300">OWNER CONTROLS</p><h2 className="mt-1 text-2xl font-bold">NOVA admin dashboard</h2><p className="muted mt-1 text-xs">Publish quests and review member submissions. All approvals are recorded.</p></div>
+        <div className="panel p-5"><h3 className="font-bold">Create a quest</h3><form onSubmit={createQuest} className="mt-4 grid gap-3"><input required minLength={3} maxLength={100} value={newQuestTitle} onChange={e=>setNewQuestTitle(e.target.value)} placeholder="Quest title" className="rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white"/><textarea value={newQuestDescription} onChange={e=>setNewQuestDescription(e.target.value)} maxLength={2000} rows={3} placeholder="Describe what members need to do" className="rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white"/><div className="grid grid-cols-2 gap-3"><input type="number" min="0" max="100000" required value={newQuestReward} onChange={e=>setNewQuestReward(e.target.value)} placeholder="Reward NP" className="min-w-0 rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white"/><select value={newQuestStatus} onChange={e=>setNewQuestStatus(e.target.value)} className="min-w-0 rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-sm text-white"><option value="draft">Save as draft</option><option value="active">Publish now</option></select></div><button disabled={busy} className="primary-btn">Create quest</button></form></div>
+        <div className="mt-5 grid gap-3"><h3 className="font-bold">Pending quest submissions ({adminSubmissions.length})</h3>{adminSubmissions.length===0?<div className="panel p-4 text-sm muted">No submissions waiting for review.</div>:adminSubmissions.map(row=><div className="panel p-4" key={row.id}><div className="font-semibold text-sm">{row.quests?.title || "Quest"}</div><p className="muted mt-1 text-xs">Member: {row.user_id}</p><p className="mt-3 whitespace-pre-wrap break-words text-sm">{row.evidence || "No evidence provided"}</p><div className="mt-4 flex gap-2"><button disabled={busy} onClick={()=>reviewQuest(row.id,"approved")} className="primary-btn flex-1">Approve</button><button disabled={busy} onClick={()=>reviewQuest(row.id,"rejected")} className="flex-1 rounded-xl border border-white/15 py-3 text-sm">Reject</button></div></div>)}</div>
+        <div className="mt-6 grid gap-3"><h3 className="font-bold">Pending referrals ({adminReferrals.length})</h3><div className="panel p-4"><label className="grid gap-2 text-xs text-slate-300">Reward for verified inviter (NP)<input type="number" min="0" max="100000" value={referralReward} onChange={e=>setReferralReward(e.target.value)} className="rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white"/></label></div>{adminReferrals.length===0?<div className="panel p-4 text-sm muted">No referrals waiting for review.</div>:adminReferrals.map(row=><div className="panel p-4" key={row.id}><p className="text-xs muted">Inviter: {row.referrer_id}</p><p className="mt-1 break-all text-xs muted">New member: {row.referred_user_id}</p><div className="mt-3 flex gap-2"><button disabled={busy} onClick={()=>reviewReferral(row.id,"approved")} className="primary-btn flex-1">Verify & reward</button><button disabled={busy} onClick={()=>reviewReferral(row.id,"rejected")} className="flex-1 rounded-xl border border-white/15 py-3 text-sm">Reject</button></div></div>)}</div>
+      </section>}
       <footer className="shell mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-slate-500"><span>© 2026 NOVA Network</span><span className="flex items-center gap-2"><CircleHelp size={14}/> NOVA Points are not cryptocurrency.</span></footer>
     </main>
   );
