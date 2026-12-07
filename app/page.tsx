@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { Activity, ArrowUpRight, BookOpen, BriefcaseBusiness, Check, ChevronRight, CircleHelp, Coins, Code2, Flame, Gift, LogOut, Menu, MessageCircle, Rocket, ShieldCheck, Sparkles, Target, Users, WalletCards } from "lucide-react";
+import { Activity, ArrowUpRight, Check, ChevronRight, CircleHelp, Coins, Code2, Flame, Gift, Menu, Rocket, ShieldCheck, Sparkles, Target, Users } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
@@ -35,8 +35,6 @@ export default function Home() {
   const [newQuestReward, setNewQuestReward] = useState("50");
   const [newQuestStatus, setNewQuestStatus] = useState("draft");
   const [referralReward, setReferralReward] = useState("100");
-  const [walletAddress, setWalletAddress] = useState("");
-  const [walletNetwork, setWalletNetwork] = useState("");
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
@@ -217,31 +215,6 @@ export default function Home() {
     setBusy(false);
   }
 
-  async function connectWallet() {
-    type EthereumProvider = { request: (args: { method: string; params?: unknown[] }) => Promise<unknown> };
-    const provider = (window as Window & { ethereum?: EthereumProvider }).ethereum;
-    if (!provider) { setNotice("No EVM wallet detected. Install MetaMask or another compatible wallet first."); return; }
-    try {
-      const accounts = await provider.request({ method: "eth_requestAccounts" }) as string[];
-      const chain = await provider.request({ method: "eth_chainId" }) as string;
-      setWalletAddress(accounts?.[0] || "");
-      setWalletNetwork(chain === "0x14a34" ? "Base Sepolia" : "Other network");
-      if (chain !== "0x14a34") {
-        await provider.request({ method: "wallet_addEthereumChain", params: [{
-          chainId: "0x14a34", chainName: "Base Sepolia",
-          nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
-          rpcUrls: ["https://sepolia.base.org"],
-          blockExplorerUrls: ["https://sepolia.basescan.org"]
-        }]});
-        await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x14a34" }] });
-        setWalletNetwork("Base Sepolia");
-      }
-      setNotice("Wallet connection preview completed. No transaction has been sent.");
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Wallet connection was cancelled or failed.");
-    }
-  }
-
   async function signOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
@@ -323,7 +296,7 @@ export default function Home() {
         {quests.length===0?<div className="panel p-5"><p className="text-sm font-semibold">No active quests yet</p><p className="muted mt-1 text-xs">New quests will appear here when the NOVA team publishes them.</p></div>:<div className="grid gap-3">{quests.map(q=>{const submitted=submissions.find(item=>item.quest_id===q.id);return <div key={q.id} className="panel p-5"><div className="flex items-start gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-300"><Sparkles size={20}/></div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">{q.title}</h3><span className="text-sm font-bold text-cyan-200">+{q.reward_points} NP</span></div><p className="muted mt-1 text-xs">{q.description}</p></div></div>{submitted?<p className="mt-4 rounded-xl border border-cyan-300/20 bg-cyan-300/10 p-3 text-xs text-cyan-100">Submission status: {submitted.status}. {submitted.status==="pending"?"Waiting for NOVA review.":submitted.status==="approved"?"Quest approved.":"Please contact the NOVA team for next steps."}</p>:<div className="mt-4 grid gap-3"><label className="grid gap-2 text-xs text-slate-300">Describe what you completed or paste an evidence link<textarea value={evidence[q.id]||""} onChange={e=>setEvidence(current=>({...current,[q.id]:e.target.value}))} maxLength={2000} rows={3} placeholder="Add your task evidence here…" className="w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-violet-400"/></label><button disabled={busy} onClick={()=>submitQuest(q.id)} className="primary-btn w-full sm:w-auto">{busy?"Submitting…":"Submit quest for review"}</button></div>}</div>})}</div>}
       </section>}
       {session && activePage === "referrals" && <section id="referrals" className="shell mt-8"><div className="panel flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6"><div className="flex gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-cyan-400/10 text-cyan-200"><Gift size={21}/></div><div><h2 className="font-bold">Your referral code</h2><p className="muted mt-1 text-xs">Share this code with friends. Rewards require verification.</p><p className="mt-2 font-mono text-lg font-bold tracking-widest text-cyan-200">{refCode||"Loading…"}</p></div></div><button onClick={()=>{if(refCode) navigator.clipboard?.writeText(refCode);}} disabled={!refCode} className="rounded-xl border border-white/10 px-4 py-3 text-xs font-semibold text-slate-200">Copy code</button></div></section>}
-      {session && activePage === "wallet" && <section id="wallet" className="shell mt-8"><div className="panel flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-bold">NOVA Wallet</h2><p className="muted mt-1 text-xs">Wallet features are being prepared for a future network launch. Never share your recovery phrase.</p>{walletAddress && <p className="mt-2 break-all font-mono text-xs text-cyan-200">{walletAddress} · {walletNetwork}</p>}</div><button disabled className="rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-slate-400">Coming soon</button></div></section>
+      {session && activePage === "wallet" && <section id="wallet" className="shell mt-8"><div className="panel flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-bold">NOVA Wallet</h2><p className="muted mt-1 text-xs">Wallet features are being prepared for a future network launch. Never share your recovery phrase.</p></div><button disabled className="rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-slate-400">Coming soon</button></div></section>}
       {session?.user.app_metadata?.role === "admin" && activePage === "admin" && <section id="admin" className="shell mt-10"><div className="mb-4"><p className="text-xs font-bold tracking-[.2em] text-violet-300">OWNER CONTROLS</p><h2 className="mt-1 text-2xl font-bold">NOVA admin dashboard</h2><p className="muted mt-1 text-xs">Publish quests and review member submissions. All approvals are recorded.</p></div>
         <div className="panel p-5"><h3 className="font-bold">Create a quest</h3><form onSubmit={createQuest} className="mt-4 grid gap-3"><input required minLength={3} maxLength={100} value={newQuestTitle} onChange={e=>setNewQuestTitle(e.target.value)} placeholder="Quest title" className="rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white"/><textarea value={newQuestDescription} onChange={e=>setNewQuestDescription(e.target.value)} maxLength={2000} rows={3} placeholder="Describe what members need to do" className="rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white"/><div className="grid grid-cols-2 gap-3"><input type="number" min="0" max="100000" required value={newQuestReward} onChange={e=>setNewQuestReward(e.target.value)} placeholder="Reward NP" className="min-w-0 rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white"/><select value={newQuestStatus} onChange={e=>setNewQuestStatus(e.target.value)} className="min-w-0 rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-sm text-white"><option value="draft">Save as draft</option><option value="active">Publish now</option></select></div><button disabled={busy} className="primary-btn">Create quest</button></form></div>
         <div className="mt-5 grid gap-3"><h3 className="font-bold">Pending quest submissions ({adminSubmissions.length})</h3>{adminSubmissions.length===0?<div className="panel p-4 text-sm muted">No submissions waiting for review.</div>:adminSubmissions.map(row=><div className="panel p-4" key={row.id}><div className="font-semibold text-sm">{row.quests?.title || "Quest"}</div><p className="muted mt-1 text-xs">Member: {row.user_id}</p><p className="mt-3 whitespace-pre-wrap break-words text-sm">{row.evidence || "No evidence provided"}</p><div className="mt-4 flex gap-2"><button disabled={busy} onClick={()=>reviewQuest(row.id,"approved")} className="primary-btn flex-1">Approve</button><button disabled={busy} onClick={()=>reviewQuest(row.id,"rejected")} className="flex-1 rounded-xl border border-white/15 py-3 text-sm">Reject</button></div></div>)}</div>
