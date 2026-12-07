@@ -2,7 +2,7 @@ create table if not exists public.activity_claims (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
   activity_key text not null,
-  activity_type text not null check (activity_type in ('academy','trading_simulation','discovery')),
+  activity_type text not null check (activity_type in ('academy','trading_simulation','discovery','community')),
   points integer not null check (points > 0),
   created_at timestamptz not null default now(),
   unique (user_id, activity_key)
@@ -17,7 +17,7 @@ using ((select auth.uid()) = user_id);
 
 alter table public.points_ledger drop constraint if exists points_ledger_reason_check;
 alter table public.points_ledger add constraint points_ledger_reason_check
-check (reason = any (array['check_in','quest','referral','admin_adjustment','academy','trading_simulation','discovery']));
+check (reason = any (array['check_in','quest','referral','admin_adjustment','academy','trading_simulation','discovery','community']));
 
 create or replace function public.claim_nova_activity(p_activity_key text)
 returns table(claimed boolean, reward integer, new_balance bigint, message text)
@@ -39,6 +39,7 @@ begin
     when 'academy_solana_basics' then activity_kind := 'academy'; reward_amount := 20;
     when 'paper_trade_first' then activity_kind := 'trading_simulation'; reward_amount := 10;
     when 'discovery_research_checklist' then activity_kind := 'discovery'; reward_amount := 5;
+    when 'community_guidelines' then activity_kind := 'community'; reward_amount := 5;
     else raise exception 'This NOVA activity is not eligible for points';
   end case;
 
