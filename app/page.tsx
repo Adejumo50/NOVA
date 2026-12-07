@@ -87,7 +87,7 @@ export default function Home() {
       setRefCode(profile.data?.referral_code || "");
       setQuests((questRows.data || []) as Quest[]);
       setSubmissions((submissionRows.data || []) as QuestSubmission[]);
-      if (session.user.app_metadata?.role === "admin") {
+      if (session?.user.app_metadata?.role === "admin") {
         const [pending, referrals] = await Promise.all([
           supabase.from("quest_completions").select("id,quest_id,user_id,status,evidence,submitted_at,quests(title,reward_points)").eq("status","pending").order("submitted_at",{ascending:true}),
           supabase.from("referral_rewards").select("id,referrer_id,referred_user_id,status,created_at,reward_points").eq("status","pending").order("created_at",{ascending:true})
