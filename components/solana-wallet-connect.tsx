@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, Wallet } from "lucide-react";
 
 type PublicKeyLike = { toString(): string };
@@ -24,7 +24,7 @@ export function SolanaWalletConnect() {
   const [walletName, setWalletName] = useState("");
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
-  const [copied, setCopied] = useState(false);\n  const [networkStatus, setNetworkStatus] = useState<"checking" | "online" | "offline">("checking");\n\n  useState(() => {\n    fetch("/api/solana/status", { cache: "no-store" }).then(async response => {\n      const data = await response.json();\n      setNetworkStatus(response.ok && data.healthy ? "online" : "offline");\n    }).catch(() => setNetworkStatus("offline"));\n    return null;\n  });
+  const [copied, setCopied] = useState(false);\n  const [networkStatus, setNetworkStatus] = useState<"checking" | "online" | "offline">("checking");\n\n  useEffect(() => {\n    let active = true;\n    fetch("/api/solana/status", { cache: "no-store" }).then(async response => {\n      const data = await response.json();\n      if (active) setNetworkStatus(response.ok && data.healthy ? "online" : "offline");\n    }).catch(() => { if (active) setNetworkStatus("offline"); });\n    return () => { active = false; };\n  }, []);
 
   async function connect(name: "Phantom" | "Solflare") {
     setBusy(name); setNotice("");
