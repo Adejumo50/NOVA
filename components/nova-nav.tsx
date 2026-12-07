@@ -91,7 +91,7 @@ export function NovaNav() {
     <>
       <header className="nova-topbar">
         <div className="nova-topbar-inner">
-          <button ref={trigger} className="nova-menu-trigger" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(value => !value)}>
+          <button ref={trigger} className="nova-menu-trigger" aria-label="Open NOVA navigation menu" aria-expanded={open} onClick={() => setOpen(value => !value)}>
             <Menu size={23} />
           </button>
           <NovaLogo />
