@@ -9,7 +9,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
   }, []);
 
   return (
-    <main className="shell flex min-h-screen items-center justify-center py-12">
+    <main id="main-content" className="shell flex min-h-screen items-center justify-center py-12">
       <section className="panel w-full max-w-lg p-7 text-center">
         <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-violet-500/15 text-violet-300"><Rocket size={26}/></div>
         <h1 className="text-2xl font-bold">NOVA needs a refresh</h1>
