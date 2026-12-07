@@ -6,6 +6,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
 type Quest = { id: string; title: string; description: string; reward_points: number };
+type QuestSubmission = { quest_id: string; status: string };
 
 export default function Home() {
   const [session, setSession] = useState<Session | null>(null);
@@ -20,6 +21,8 @@ export default function Home() {
   const [balance, setBalance] = useState(0);
   const [claimedToday, setClaimedToday] = useState(false);
   const [quests, setQuests] = useState<Quest[]>([]);
+  const [submissions, setSubmissions] = useState<QuestSubmission[]>([]);
+  const [evidence, setEvidence] = useState<Record<string, string>>({});
   const [refCode, setRefCode] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -60,17 +63,19 @@ export default function Home() {
     async function loadMemberData() {
       if (!supabase || !session) return;
       const userId = session.user.id;
-      const [ledger, checkins, profile, questRows] = await Promise.all([
+      const [ledger, checkins, profile, questRows, submissionRows] = await Promise.all([
         supabase.from("points_ledger").select("amount").eq("user_id", userId),
         supabase.from("check_ins").select("id").eq("user_id", userId).eq("claimed_on", new Date().toISOString().slice(0,10)).maybeSingle(),
         supabase.from("profiles").select("referral_code").eq("id", userId).maybeSingle(),
-        supabase.from("quests").select("id,title,description,reward_points").eq("status","active").order("created_at",{ascending:false})
+        supabase.from("quests").select("id,title,description,reward_points").eq("status","active").order("created_at",{ascending:false}),
+        supabase.from("quest_completions").select("quest_id,status").eq("user_id", userId)
       ]);
       if (!active) return;
       setBalance((ledger.data || []).reduce((sum, row) => sum + row.amount, 0));
       setClaimedToday(!!checkins.data);
       setRefCode(profile.data?.referral_code || "");
       setQuests((questRows.data || []) as Quest[]);
+      setSubmissions((submissionRows.data || []) as QuestSubmission[]);
     }
     loadMemberData();
     return () => { active = false; };
@@ -109,10 +114,30 @@ export default function Home() {
     setBusy(false);
   }
 
+  async function submitQuest(questId: string) {
+    if (!supabase) return;
+    const proof = (evidence[questId] || "").trim();
+    if (proof.length < 5) { setNotice("Please add a short description or link as evidence."); return; }
+    setBusy(true); setNotice("");
+    const { data, error } = await supabase.rpc("submit_nova_quest", {
+      p_quest_id: questId,
+      p_evidence: proof
+    });
+    if (error) setNotice(error.message);
+    else {
+      const result = Array.isArray(data) ? data[0] : data;
+      setNotice(result?.message || "Quest submitted.");
+      if (result?.completion_id) {
+        setSubmissions(current => [...current.filter(item => item.quest_id !== questId), { quest_id: questId, status: result.completion_status }]);
+      }
+    }
+    setBusy(false);
+  }
+
   async function signOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
-    setBalance(0); setRefCode(""); setClaimedToday(false); setQuests([]);
+    setBalance(0); setRefCode(""); setClaimedToday(false); setQuests([]); setSubmissions([]); setEvidence({});
   }
 
   const configured = !!supabase;
@@ -159,7 +184,7 @@ export default function Home() {
         {notice && <p role="status" className="mt-4 rounded-xl border border-violet-300/20 bg-violet-300/10 p-3 text-sm text-violet-100">{notice}</p>}
       </section>
       <section id="quests" className="shell mt-10"><div className="mb-4 flex items-center justify-between"><div><p className="text-xs font-bold tracking-[.2em] text-cyan-300">TAKE ACTION</p><h2 className="mt-1 text-2xl font-bold">Available quests</h2></div><span className="text-xs text-violet-300">NOVA tasks</span></div>
-        {quests.length===0?<div className="panel p-5"><p className="text-sm font-semibold">No active quests yet</p><p className="muted mt-1 text-xs">New quests will appear here when the NOVA team publishes them.</p></div>:<div className="grid gap-3">{quests.map(q=><div key={q.id} className="panel flex items-center gap-4 p-4"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-300"><Sparkles size={20}/></div><div className="min-w-0 flex-1"><h3 className="text-sm font-semibold">{q.title}</h3><p className="muted mt-1 text-xs">{q.description}</p></div><div className="whitespace-nowrap text-right"><div className="text-sm font-bold text-cyan-200">+{q.reward_points}</div><div className="text-[10px] text-slate-500">NP</div></div><ArrowUpRight size={16} className="text-slate-500"/></div>)}</div>}
+        {quests.length===0?<div className="panel p-5"><p className="text-sm font-semibold">No active quests yet</p><p className="muted mt-1 text-xs">New quests will appear here when the NOVA team publishes them.</p></div>:<div className="grid gap-3">{quests.map(q=>{const submitted=submissions.find(item=>item.quest_id===q.id);return <div key={q.id} className="panel p-5"><div className="flex items-start gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-300"><Sparkles size={20}/></div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">{q.title}</h3><span className="text-sm font-bold text-cyan-200">+{q.reward_points} NP</span></div><p className="muted mt-1 text-xs">{q.description}</p></div></div>{submitted?<p className="mt-4 rounded-xl border border-cyan-300/20 bg-cyan-300/10 p-3 text-xs text-cyan-100">Submission status: {submitted.status}. {submitted.status==="pending"?"Waiting for NOVA review.":submitted.status==="approved"?"Quest approved.":"Please contact the NOVA team for next steps."}</p>:<div className="mt-4 grid gap-3"><label className="grid gap-2 text-xs text-slate-300">Describe what you completed or paste an evidence link<textarea value={evidence[q.id]||""} onChange={e=>setEvidence(current=>({...current,[q.id]:e.target.value}))} maxLength={2000} rows={3} placeholder="Add your task evidence here…" className="w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-violet-400"/></label><button disabled={busy} onClick={()=>submitQuest(q.id)} className="primary-btn w-full sm:w-auto">{busy?"Submitting…":"Submit quest for review"}</button></div>}</div>})}</div>}
       </section>
       <section id="referrals" className="shell mt-8"><div className="panel flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6"><div className="flex gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-cyan-400/10 text-cyan-200"><Gift size={21}/></div><div><h2 className="font-bold">Your referral code</h2><p className="muted mt-1 text-xs">Share this code with friends. Rewards require verification.</p><p className="mt-2 font-mono text-lg font-bold tracking-widest text-cyan-200">{refCode||"Loading…"}</p></div></div><button onClick={()=>{if(refCode) navigator.clipboard?.writeText(refCode);}} disabled={!refCode} className="rounded-xl border border-white/10 px-4 py-3 text-xs font-semibold text-slate-200">Copy code</button></div></section>
       </>}
