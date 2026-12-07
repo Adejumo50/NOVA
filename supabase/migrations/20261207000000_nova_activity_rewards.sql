@@ -63,5 +63,6 @@ end;
 $function$;
 
 revoke all on function public.claim_nova_activity(text) from public;
+revoke execute on function public.claim_nova_activity(text) from anon;
 grant execute on function public.claim_nova_activity(text) to authenticated;
 grant select on public.activity_claims to authenticated;
