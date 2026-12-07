@@ -18,7 +18,7 @@ export function SpacePage({
   children
 }: Props) {
   return (
-    <main className="min-h-screen pb-12">
+    <main id="main-content" className="min-h-screen pb-12">
       <NovaNav />
       <section className="shell pt-7 sm:pt-10">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
