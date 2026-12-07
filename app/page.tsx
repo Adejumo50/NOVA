@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { Activity, ArrowUpRight, Check, ChevronRight, CircleHelp, Coins, Flame, Gift, LogOut, Menu, Rocket, ShieldCheck, Sparkles, Target, Users } from "lucide-react";
+import { Activity, ArrowUpRight, BookOpen, BriefcaseBusiness, Check, ChevronRight, CircleHelp, Coins, Code2, Flame, Gift, LogOut, Menu, MessageCircle, Rocket, ShieldCheck, Sparkles, Target, Users, WalletCards } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
@@ -257,7 +257,7 @@ export default function Home() {
           <span className="grid h-10 w-10 place-items-center rounded-2xl bg-violet-500/20 text-violet-300"><Rocket size={22}/></span>
           <span className="text-xl font-black tracking-[.18em]">NOVA</span>
         </a>
-        <nav className="hidden items-center gap-7 sm:flex"><a className="nav-link" href="#dashboard">Dashboard</a><a className="nav-link" href="#quests">Quests</a><a className="nav-link" href="#referrals">Referrals</a></nav>
+        <nav className="hidden items-center gap-7 sm:flex"><a className="nav-link" href="#nova-products">Ecosystem</a><a className="nav-link" href="#dashboard">Dashboard</a><a className="nav-link" href="#quests">Missions</a><a className="nav-link" href="#referrals">Referrals</a></nav>
         <div className="flex items-center gap-2">
           {session && <button onClick={signOut} aria-label="Sign out" className="rounded-xl border border-white/10 p-2 text-slate-300"><LogOut size={18}/></button>}
           <button aria-label="Toggle menu" onClick={() => setMenuOpen(!menuOpen)} className="rounded-xl border border-white/10 p-2 text-white sm:hidden"><Menu size={20}/></button>
@@ -266,9 +266,37 @@ export default function Home() {
       </header>
       {menuOpen && <nav className="shell mb-4 flex gap-5 rounded-xl border border-white/10 bg-slate-900 p-4 sm:hidden"><a className="nav-link" href="#dashboard">Dashboard</a><a className="nav-link" href="#quests">Quests</a><a className="nav-link" href="#referrals">Referrals</a></nav>}
 
-      {!configured ? <section className="shell mt-12 max-w-xl"><div className="panel p-6"><h1 className="text-2xl font-bold">NOVA setup required</h1><p className="muted mt-3 text-sm">The Supabase environment variables have not been added to this deployment yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in Vercel, then redeploy.</p></div></section>
+
+      <section className="shell pt-8 sm:pt-14">
+        <div className="relative overflow-hidden rounded-[30px] border border-violet-300/20 bg-gradient-to-br from-[#171b38] via-[#11162a] to-[#0d2635] p-6 sm:p-10">
+          <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full bg-violet-500/20 blur-3xl"/>
+          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-cyan-400/10 blur-3xl"/>
+          <div className="relative max-w-2xl">
+            <p className="mb-3 text-xs font-bold tracking-[.24em] text-cyan-200">ONE ECOSYSTEM. MANY POSSIBILITIES.</p>
+            <h1 className="text-4xl font-black leading-tight sm:text-6xl">Learn. Create.<br/><span className="gradient-text">Earn. Build.</span></h1>
+            <p className="muted mt-4 max-w-xl text-sm leading-6 sm:text-base">NOVA connects learning, digital opportunities, community contributions and Web3 tools in one place. Build skills, prove what you can do and grow your reputation.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href={session ? "#dashboard" : "#join-nova"} className="primary-btn inline-flex items-center gap-2 no-underline"> {session ? "Open my dashboard" : "Join NOVA"} <ArrowUpRight size={17}/></a>
+              <a href="#nova-products" className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-5 py-3 text-sm font-semibold text-white no-underline">Explore the ecosystem <ChevronRight size={17}/></a>
+            </div>
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-400"><span className="inline-flex items-center gap-2"><ShieldCheck size={14} className="text-cyan-300"/> Progress you can verify</span><span className="inline-flex items-center gap-2"><Users size={14} className="text-violet-300"/> Community-powered</span><span className="inline-flex items-center gap-2"><Code2 size={14} className="text-cyan-300"/> Built for Web3</span></div>
+          </div>
+        </div>
+      </section>
+      <section id="nova-products" className="shell mt-12">
+        <div className="mb-5"><p className="text-xs font-bold tracking-[.2em] text-violet-300">THE NOVA NETWORK</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">Explore the ecosystem</h2><p className="muted mt-2 max-w-2xl text-sm">Six connected spaces. Start with what interests you and build towards more.</p></div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <a href="#academy" className="panel group p-5 no-underline transition hover:border-violet-300/40"><div className="mb-4 grid h-11 w-11 place-items-center rounded-2xl bg-violet-400/10 text-violet-200"><BookOpen size={22}/></div><div className="flex items-center justify-between"><h3 className="font-bold text-white">NOVA Academy</h3><ArrowUpRight size={17} className="text-slate-500"/></div><p className="muted mt-2 text-sm leading-6">Learn blockchain, AI and digital skills through guided lessons and practical challenges.</p><span className="mt-4 inline-block text-xs font-semibold text-violet-200">Learning hub · Coming in stages</span></a>
+          <a href="#talent" className="panel group p-5 no-underline transition hover:border-cyan-300/40"><div className="mb-4 grid h-11 w-11 place-items-center rounded-2xl bg-cyan-400/10 text-cyan-200"><BriefcaseBusiness size={22}/></div><div className="flex items-center justify-between"><h3 className="font-bold text-white">NOVA Talent</h3><ArrowUpRight size={17} className="text-slate-500"/></div><p className="muted mt-2 text-sm leading-6">Showcase skills, build a portfolio and discover genuine work and collaboration opportunities.</p><span className="mt-4 inline-block text-xs font-semibold text-cyan-200">Skills & opportunities · Planned</span></a>
+          <a href="#community" className="panel group p-5 no-underline transition hover:border-fuchsia-300/40"><div className="mb-4 grid h-11 w-11 place-items-center rounded-2xl bg-fuchsia-400/10 text-fuchsia-200"><MessageCircle size={22}/></div><div className="flex items-center justify-between"><h3 className="font-bold text-white">NOVA Community</h3><ArrowUpRight size={17} className="text-slate-500"/></div><p className="muted mt-2 text-sm leading-6">Join discussions, contribute ideas, take part in community challenges and grow together.</p><span className="mt-4 inline-block text-xs font-semibold text-fuchsia-200">Community · Planned</span></a>
+          <a href="#wallet" className="panel group p-5 no-underline transition hover:border-emerald-300/40"><div className="mb-4 grid h-11 w-11 place-items-center rounded-2xl bg-emerald-400/10 text-emerald-200"><WalletCards size={22}/></div><div className="flex items-center justify-between"><h3 className="font-bold text-white">NOVA Wallet</h3><ArrowUpRight size={17} className="text-slate-500"/></div><p className="muted mt-2 text-sm leading-6">Connect an EVM wallet and explore supported testnet activities. No seed phrase is ever requested.</p><span className="mt-4 inline-block text-xs font-semibold text-emerald-200">Wallet connection · Early access</span></a>
+          <a href="#explorer" className="panel group p-5 no-underline transition hover:border-blue-300/40"><div className="mb-4 grid h-11 w-11 place-items-center rounded-2xl bg-blue-400/10 text-blue-200"><Activity size={22}/></div><div className="flex items-center justify-between"><h3 className="font-bold text-white">NOVA Explorer</h3><ArrowUpRight size={17} className="text-slate-500"/></div><p className="muted mt-2 text-sm leading-6">A home for transparent transaction lookups, token activity and network statistics.</p><span className="mt-4 inline-block text-xs font-semibold text-blue-200">Network explorer · Planned</span></a>
+          <a href="#builder" className="panel group p-5 no-underline transition hover:border-orange-300/40"><div className="mb-4 grid h-11 w-11 place-items-center rounded-2xl bg-orange-400/10 text-orange-200"><Code2 size={22}/></div><div className="flex items-center justify-between"><h3 className="font-bold text-white">NOVA Builder</h3><ArrowUpRight size={17} className="text-slate-500"/></div><p className="muted mt-2 text-sm leading-6">Developer missions, smart-contract experiments, project demos and future bounties.</p><span className="mt-4 inline-block text-xs font-semibold text-orange-200">Developer hub · Planned</span></a>
+        </div>
+      </section>
+\n      {!configured ? <section id="join-nova" className="shell mt-12 max-w-xl"><div className="panel p-6"><h1 className="text-2xl font-bold">NOVA setup required</h1><p className="muted mt-3 text-sm">The Supabase environment variables have not been added to this deployment yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in Vercel, then redeploy.</p></div></section>
       : loading ? <section className="shell mt-16 text-center muted">Loading your NOVA space…</section>
-      : !session ? <section className="shell mt-8 max-w-xl">
+      : !session ? <section id="join-nova" className="shell mt-8 max-w-xl">
         <div className="mb-6"><p className="mb-2 text-xs font-bold tracking-[.22em] text-violet-300">WELCOME TO YOUR NEXT CHAPTER</p><h1 className="text-3xl font-black sm:text-4xl">Join the <span className="gradient-text">NOVA</span> ecosystem.</h1><p className="muted mt-2 text-sm">Create an account to track your participation and quests.</p></div>
         <div className="panel p-6 sm:p-8">
           <div className="mb-5 flex gap-2"><button onClick={() => {setMode("signup");setNotice("");}} className={mode==="signup"?"primary-btn flex-1":"flex-1 rounded-xl border border-white/10 py-3 text-sm text-slate-300"}>Create account</button><button onClick={() => {setMode("signin");setNotice("");}} className={mode==="signin"?"primary-btn flex-1":"flex-1 rounded-xl border border-white/10 py-3 text-sm text-slate-300"}>Sign in</button></div>
