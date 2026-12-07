@@ -85,7 +85,7 @@ export function NovaNav() {
         </button>
       </div>
 
-      {open && <nav id="nova-navigation" aria-label="NOVA navigation" className="absolute right-0 top-[calc(100%-1px)] grid w-[min(94vw,390px)] gap-1 rounded-2xl border border-white/10 bg-[#0e1729] p-3 shadow-2xl shadow-black/70 ring-1 ring-white/[.04]">
+      {open && <nav id="nova-navigation" aria-label="NOVA navigation" className="absolute right-0 top-[calc(100%-1px)] grid max-h-[calc(100dvh-6rem)] w-[min(94vw,390px)] gap-1 overflow-y-auto rounded-2xl border border-white/10 bg-[#0e1729] p-3 shadow-2xl shadow-black/70 ring-1 ring-white/[.04]">
         <div className="flex items-center justify-between px-3 pb-2 pt-1"><div><p className="text-[10px] font-extrabold tracking-[.2em] text-violet-300">EXPLORE NOVA</p><p className="muted mt-1 text-[11px]">Choose a space to continue</p></div><span className="rounded-full border border-white/10 px-2 py-1 text-[9px] text-slate-500">9 SPACES</span></div>
         <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
           {links.map(({label,href}) => {
