@@ -14,7 +14,8 @@ import { NovaLogo } from "@/components/nova-logo";
 const groups = [
   { title: "FINANCE", items: [
     { label: "NOVA Points", detail: "Your participation balance", href: "/dashboard", icon: Coins },
-    { label: "NOVA Swap", detail: "Live quote preview and practice", href: "/trade", icon: ArrowLeftRight },
+    { label: "Markets", detail: "Live charts and token markets", href: "/markets", icon: Search },
+    { label: "NOVA Swap", detail: "Live quote preview", href: "/trade", icon: ArrowLeftRight },
     { label: "Wallet", detail: "Connect Phantom or Solflare", href: "/wallet", icon: Wallet },
     { label: "Discover", detail: "Explore Solana tokens", href: "/discover", icon: Search }
   ]},
