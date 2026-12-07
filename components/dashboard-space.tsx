@@ -21,15 +21,16 @@ export function DashboardSpace() {
   const refresh = useCallback(async (userId: string) => {
     if (!supabase) return;
     setRefreshing(true);
-    const [points, checkin] = await Promise.all([
+    const [balanceRows, recentRows, checkin] = await Promise.all([
+      supabase.from("points_ledger").select("amount").eq("user_id", userId),
       supabase.from("points_ledger").select("id,amount,reason,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(20),
       supabase.from("check_ins").select("id").eq("user_id", userId).eq("claimed_on", new Date().toISOString().slice(0, 10)).maybeSingle()
     ]);
-    if (points.error) setNotice("We could not load your points history. Please refresh.");
+    if (balanceRows.error || recentRows.error) setNotice("We could not load your points history. Please refresh.");
     else {
-      const rows = (points.data || []) as Ledger[];
+      const rows = (recentRows.data || []) as Ledger[];
       setLedger(rows);
-      setBalance(rows.reduce((sum, row) => sum + Number(row.amount || 0), 0));
+      setBalance((balanceRows.data || []).reduce((sum, row) => sum + Number(row.amount || 0), 0));
     }
     if (checkin.error) setNotice("Your check-in status could not be confirmed. Refresh before claiming again.");
     else setClaimed(!!checkin.data);
