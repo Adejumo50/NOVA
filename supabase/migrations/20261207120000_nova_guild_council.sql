@@ -117,3 +117,12 @@ grant select, insert, update, delete on public.nova_guild_jobs to authenticated;
 grant select, insert, update on public.nova_guild_applications to authenticated;
 grant select, insert, update on public.nova_council_proposals to authenticated;
 grant select, insert on public.nova_council_votes to authenticated;
+
+-- Restrict the Data API to authenticated members and least-privilege updates.
+revoke all on table public.nova_guild_profiles, public.nova_guild_jobs, public.nova_guild_applications, public.nova_council_proposals, public.nova_council_votes from anon, public;
+revoke update on table public.nova_guild_jobs from authenticated;
+grant update (status) on public.nova_guild_jobs to authenticated;
+revoke update on table public.nova_guild_applications from authenticated;
+grant update (status) on public.nova_guild_applications to authenticated;
+revoke update on table public.nova_council_proposals from authenticated;
+grant update (status) on public.nova_council_proposals to authenticated;
