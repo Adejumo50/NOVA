@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
-import { ArrowRight, ArrowUpRight, BookOpen, CheckCircle2, Compass, GraduationCap, ShieldCheck, Sparkles, Target, Users, Wallet, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, CheckCircle2, Compass, GraduationCap, ShieldCheck, Sparkles, Target, Users, Vote, Wallet, Zap } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { NovaNav } from "@/components/nova-nav";
 
@@ -14,7 +14,9 @@ const spaces = [
   { title: "NOVA Trade", description: "Preview swap quotes and practise with fictional demo balances.", href: "/trade", icon: Zap, tone: "text-violet-200 bg-violet-300/10", tag: "QUOTE + PRACTICE" },
   { title: "NOVA Academy", description: "Build practical knowledge about wallets, blockchain and online safety.", href: "/academy", icon: GraduationCap, tone: "text-amber-200 bg-amber-300/10", tag: "LEARN" },
   { title: "Wallet", description: "Connect Phantom or Solflare to view your public Solana address.", href: "/wallet", icon: Wallet, tone: "text-sky-200 bg-sky-300/10", tag: "CONNECT" },
-  { title: "Community", description: "Share updates, ask questions and learn with other NOVA members.", href: "/community", icon: Users, tone: "text-pink-200 bg-pink-300/10", tag: "CONNECT" }
+  { title: "NOVA Pulse", description: "Share updates, join discussions and participate in community challenges.", href: "/community", icon: Users, tone: "text-pink-200 bg-pink-300/10", tag: "CONNECT" },
+  { title: "NOVA Guild", description: "Publish opportunities, discover work and collaborate with NOVA members.", href: "/guild", icon: BriefcaseBusiness, tone: "text-orange-200 bg-orange-300/10", tag: "BUILD TOGETHER" },
+  { title: "NOVA Council", description: "Propose ideas and vote on community priorities.", href: "/council", icon: Vote, tone: "text-indigo-200 bg-indigo-300/10", tag: "GOVERN" }
 ];
 
 export default function Home() {
