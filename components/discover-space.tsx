@@ -33,6 +33,7 @@ export function DiscoverSpace() {
   const [query, setQuery] = useState("SOL/USDC");
   const [researchDone, setResearchDone] = useState<boolean[]>([false, false, false]);
   const [submitted, setSubmitted] = useState("SOL/USDC");
+  const [refreshKey, setRefreshKey] = useState(0);
   const [pairs, setPairs] = useState<Pair[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -67,7 +68,7 @@ export function DiscoverSpace() {
     const controller = new AbortController();
     void load(submitted, controller.signal);
     return () => controller.abort();
-  }, [submitted, load]);
+  }, [submitted, refreshKey, load]);
 
   const researchComplete = researchDone.every(Boolean);
 
@@ -104,7 +105,7 @@ export function DiscoverSpace() {
 
     <div className="flex items-center justify-between gap-3">
       <div><h3 className="font-semibold">Search results</h3><p className="muted text-xs">{refreshed ? "Updated " + refreshed : "Waiting for market data"} · Sorted by pool liquidity</p></div>
-      <button type="button" onClick={() => setSubmitted(v => v + " ")} disabled={loading} className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300 disabled:opacity-40">Refresh</button>
+      <button type="button" onClick={() => setRefreshKey(v => v + 1)} disabled={loading} className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300 disabled:opacity-40">Refresh</button>
     </div>
 
     {loading && <div className="rounded-xl border border-white/10 p-5 text-sm text-slate-300">Loading Solana market data…</div>}
