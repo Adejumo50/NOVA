@@ -18,6 +18,8 @@ type Pair = {
   pairCreatedAt?: number;
 };
 
+const researchChecks = ["I verified the mint address using an independent source.", "I reviewed pool liquidity and 24-hour trading activity.", "I checked the project links and considered the risk of losing all funds."];
+
 const money = (value?: number | string | null) => {
   const n = Number(value);
   if (!Number.isFinite(n)) return "—";
@@ -29,6 +31,7 @@ const money = (value?: number | string | null) => {
 
 export function DiscoverSpace() {
   const [query, setQuery] = useState("SOL/USDC");
+  const [researchDone, setResearchDone] = useState<boolean[]>([false, false, false]);
   const [submitted, setSubmitted] = useState("SOL/USDC");
   const [pairs, setPairs] = useState<Pair[]>([]);
   const [loading, setLoading] = useState(true);
@@ -65,6 +68,8 @@ export function DiscoverSpace() {
     void load(submitted, controller.signal);
     return () => controller.abort();
   }, [submitted, load]);
+
+  const researchComplete = researchDone.every(Boolean);
 
   const uniquePairs = useMemo(() => {
     const seen = new Set<string>();
@@ -129,6 +134,6 @@ export function DiscoverSpace() {
       <p className="muted mt-2 text-xs leading-5">This is market information, not investment advice or a token endorsement. Liquidity, prices and token names can be misleading or change quickly. Check the mint address, pool liquidity, holders, contract authorities and official sources yourself. Sponsored visibility or high volume does not prove safety.</p>
       <p className="muted mt-2 text-[10px]">Data source: DEX Screener API. Results are search matches, not a ranked list of safe tokens.</p>
     </div>
-    <ActivityReward activityKey="discovery_research_checklist" points={5} unlocked={false} label="Complete the research checklist below"/>
+    <div className="rounded-2xl border border-violet-300/15 bg-violet-300/[.04] p-5"><p className="font-semibold">Research learning checklist</p><p className="muted mt-1 text-xs">Complete these steps to earn the one-time 5 NOVA Points learning reward. This does not reward buying or selling tokens.</p><div className="mt-4 grid gap-3">{researchChecks.map((item, i) => <label key={item} className="flex items-start gap-3 text-sm text-slate-200"><input type="checkbox" checked={researchDone[i]} onChange={e => setResearchDone(v => v.map((x, j) => j === i ? e.target.checked : x))} className="mt-1 h-4 w-4 accent-violet-400"/><span>{item}</span></label>)}</div><ActivityReward activityKey="discovery_research_checklist" points={5} unlocked={researchComplete} label="Claim research reward"/></div>
   </div>;
 }
