@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, Compass } from "lucide-react";
 
 export default function NotFound() {
-  return <main className="shell flex min-h-screen items-center justify-center py-12">
+  return <main id="main-content" className="shell flex min-h-screen items-center justify-center py-12">
     <div className="panel w-full max-w-lg p-7 text-center sm:p-10">
       <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-violet-400/10 text-violet-200"><Compass size={25}/></div>
       <p className="nova-eyebrow mt-5">404 · SPACE NOT FOUND</p>
