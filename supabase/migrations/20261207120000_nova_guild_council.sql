@@ -136,3 +136,15 @@ revoke insert on table public.nova_council_proposals from authenticated;
 grant insert (author_id, title, summary, body, category) on public.nova_council_proposals to authenticated;
 revoke insert on table public.nova_council_votes from authenticated;
 grant insert (proposal_id, voter_id, choice) on public.nova_council_votes to authenticated;
+
+-- Revoke inherited default table privileges, then grant only what the UI needs.
+revoke all on table public.nova_guild_profiles, public.nova_guild_jobs, public.nova_guild_applications, public.nova_council_proposals, public.nova_council_votes from authenticated;
+grant select, insert, update on public.nova_guild_profiles to authenticated;
+grant select on public.nova_guild_jobs, public.nova_guild_applications, public.nova_council_proposals, public.nova_council_votes to authenticated;
+grant insert (owner_id, title, description, category, budget_label) on public.nova_guild_jobs to authenticated;
+grant update (status) on public.nova_guild_jobs to authenticated;
+grant insert (job_id, applicant_id, pitch) on public.nova_guild_applications to authenticated;
+grant update (status) on public.nova_guild_applications to authenticated;
+grant insert (author_id, title, summary, body, category) on public.nova_council_proposals to authenticated;
+grant update (status) on public.nova_council_proposals to authenticated;
+grant insert (proposal_id, voter_id, choice) on public.nova_council_votes to authenticated;
