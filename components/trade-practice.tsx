@@ -44,9 +44,9 @@ function JupiterQuotePreview() {
     }
   }
 
-  return <section className="rounded-2xl border border-cyan-300/15 bg-cyan-300/[.05] p-5">
+  return <section className="nova-swap-panel rounded-2xl border border-cyan-300/15 bg-cyan-300/[.05] p-5">
     <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-semibold">Live SOL → USDC quote</p><p className="muted mt-1 text-xs">Read-only price preview from Jupiter Swap API V2</p></div><span className="rounded-full border border-cyan-300/20 px-3 py-1 text-[10px] font-semibold text-cyan-200">QUOTE ONLY</span></div>
-    <label className="mt-4 grid gap-2 text-xs text-slate-300">Amount in SOL<input type="number" min="0.001" max="10" step="0.001" value={amount} onChange={e => setAmount(e.target.value)} className="rounded-xl border border-white/10 bg-[#080d19] px-3 py-3 text-sm text-white"/></label>
+    <label className="mt-4 grid gap-2 text-xs text-slate-300">Amount in SOL<input type="number" min="0.001" max="10" step="0.001" value={amount} onChange={e => setAmount(e.target.value)} className="nova-field rounded-xl border border-white/10 bg-[#080d19] px-3 py-3 text-sm text-white"/></label>
     <button type="button" onClick={getQuote} disabled={busy} className="primary-btn mt-3 w-full disabled:opacity-40">{busy ? "Getting quote…" : "Get live swap quote"}</button>
     {error && <p role="status" className="mt-3 text-xs text-amber-200">{error}</p>}
     {quote && <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-4"><p className="muted text-xs">Estimated output</p><p className="mt-1 text-2xl font-black">{(Number(quote.outAmount) / 1_000_000).toLocaleString(undefined, {maximumFractionDigits: 4})} USDC</p><div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-slate-300"><span>Route: {quote.router || "Jupiter"}</span><span>Jupiter fee: {typeof quote.feeBps === "number" ? quote.feeBps + " bps" : "Shown in route details"}</span></div></div>}
@@ -85,7 +85,7 @@ export function TradePractice(){
   <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
    <p className="muted text-xs">Example token price</p><p className="mt-1 text-2xl font-black">100 demo credits</p>
    <div className="mt-4 grid grid-cols-2 gap-2"><button type="button" onClick={()=>setSide("buy")} className={`rounded-xl border py-3 text-sm font-semibold ${side==="buy"?"border-emerald-300/40 bg-emerald-300/10 text-emerald-200":"border-white/10 text-slate-300"}`}>Practice buy</button><button type="button" onClick={()=>setSide("sell")} className={`rounded-xl border py-3 text-sm font-semibold ${side==="sell"?"border-rose-300/40 bg-rose-300/10 text-rose-200":"border-white/10 text-slate-300"}`}>Practice sell</button></div>
-   <label className="mt-4 grid gap-2 text-sm text-slate-300">Demo token quantity<input type="number" min="1" max="10" value={units} onChange={e=>setUnits(Math.max(1,Math.min(10,Number(e.target.value)||1)))} className="rounded-xl border border-white/10 bg-[#080d19] px-3 py-3 text-white"/></label>
+   <label className="mt-4 grid gap-2 text-sm text-slate-300">Demo token quantity<input type="number" min="1" max="10" value={units} onChange={e=>setUnits(Math.max(1,Math.min(10,Number(e.target.value)||1)))} className="nova-field rounded-xl border border-white/10 bg-[#080d19] px-3 py-3 text-white"/></label>
    <p className="muted mt-3 text-xs">Estimated practice total: {(units*price).toLocaleString()} demo credits</p>
    <button type="button" disabled={completed||busy||(side==="buy"&&units*price>virtualCash)||(side==="sell"&&units>virtualTokens)} onClick={executePractice} className="primary-btn mt-4 w-full disabled:opacity-40">{busy?"Recording…":completed?"Practice trade completed":side==="buy"?"Complete demo buy":"Complete demo sell"}</button>
    {message&&<p role="status" className="mt-3 text-xs text-emerald-300">{message}</p>}
