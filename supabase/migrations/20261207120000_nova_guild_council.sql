@@ -126,3 +126,13 @@ revoke update on table public.nova_guild_applications from authenticated;
 grant update (status) on public.nova_guild_applications to authenticated;
 revoke update on table public.nova_council_proposals from authenticated;
 grant update (status) on public.nova_council_proposals to authenticated;
+
+-- Restrict insertable columns so clients cannot set ownership-adjacent metadata or lifecycle fields.
+revoke insert on table public.nova_guild_jobs from authenticated;
+grant insert (owner_id, title, description, category, budget_label) on public.nova_guild_jobs to authenticated;
+revoke insert on table public.nova_guild_applications from authenticated;
+grant insert (job_id, applicant_id, pitch) on public.nova_guild_applications to authenticated;
+revoke insert on table public.nova_council_proposals from authenticated;
+grant insert (author_id, title, summary, body, category) on public.nova_council_proposals to authenticated;
+revoke insert on table public.nova_council_votes from authenticated;
+grant insert (proposal_id, voter_id, choice) on public.nova_council_votes to authenticated;
