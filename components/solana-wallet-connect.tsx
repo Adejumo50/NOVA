@@ -8,7 +8,7 @@ type SolanaProvider = {
   isPhantom?: boolean;
   isSolflare?: boolean;
   publicKey?: PublicKeyLike | null;
-  connect: (options?: { onlyIfTrusted?: boolean }) => Promise<{ publicKey?: PublicKeyLike } | void>;
+  connect: (options?: { onlyIfTrusted?: boolean }) => Promise<{ publicKey?: PublicKeyLike } | undefined>;
   disconnect: () => Promise<void>;
 };
 declare global {
