@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, ChevronRight, Compass, LayoutDashboard, LogOut, Rocket, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Compass, LayoutDashboard, LogOut, Rocket, X, BriefcaseBusiness, Vote } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 const links = [
@@ -14,7 +14,9 @@ const links = [
   { label: "Discover Tokens", href: "/discover" },
   { label: "Wallet", href: "/wallet" },
   { label: "Academy", href: "/academy" },
-  { label: "Community", href: "/community" },
+  { label: "NOVA Pulse", href: "/community" },
+  { label: "NOVA Guild", href: "/guild" },
+  { label: "NOVA Council", href: "/council" },
   { label: "Profile", href: "/profile" }
 ] as const;
 
