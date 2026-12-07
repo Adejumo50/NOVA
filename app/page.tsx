@@ -237,16 +237,16 @@ export default function Home() {
         </div>
       </header>
       {menuOpen && <div className="shell relative z-20 mb-5"><nav aria-label="NOVA navigation" className="ml-auto grid max-w-sm gap-1 rounded-2xl border border-violet-300/20 bg-[#11182b] p-3 shadow-2xl shadow-black/40">
-        <button onClick={() => {setActivePage("home");setMenuOpen(false);}} className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-white hover:bg-white/5">Home</button>
-        {session && <><button onClick={() => {setActivePage("dashboard");setMenuOpen(false);}} className="rounded-xl px-4 py-3 text-left text-sm text-slate-200 hover:bg-white/5">My dashboard</button><button onClick={() => {setActivePage("tasks");setMenuOpen(false);}} className="rounded-xl px-4 py-3 text-left text-sm text-slate-200 hover:bg-white/5">Tasks & missions</button><button onClick={() => {setActivePage("referrals");setMenuOpen(false);}} className="rounded-xl px-4 py-3 text-left text-sm text-slate-200 hover:bg-white/5">Referrals</button><button onClick={() => {setActivePage("wallet");setMenuOpen(false);}} className="rounded-xl px-4 py-3 text-left text-sm text-slate-200 hover:bg-white/5">NOVA Wallet</button>{session?.user.app_metadata?.role === "admin" && <button onClick={() => {setActivePage("admin");setMenuOpen(false);}} className="rounded-xl px-4 py-3 text-left text-sm text-violet-200 hover:bg-white/5">Admin controls</button>}</>}
-        <div className="my-1 border-t border-white/10"/>
-        <p className="px-4 pb-1 pt-2 text-[10px] font-bold tracking-[.2em] text-violet-300">NOVA SPACES</p>
-        <span className="rounded-xl px-4 py-2 text-sm text-slate-300">Academy <span className="ml-2 text-[10px] text-slate-500">COMING SOON</span></span>
-        <span className="rounded-xl px-4 py-2 text-sm text-slate-300">Talent <span className="ml-2 text-[10px] text-slate-500">COMING SOON</span></span>
-        <span className="rounded-xl px-4 py-2 text-sm text-slate-300">Community <span className="ml-2 text-[10px] text-slate-500">COMING SOON</span></span>
-        <span className="rounded-xl px-4 py-2 text-sm text-slate-300">Wallet <span className="ml-2 text-[10px] text-slate-500">IN DEVELOPMENT</span></span>
-        <span className="rounded-xl px-4 py-2 text-sm text-slate-300">Explorer <span className="ml-2 text-[10px] text-slate-500">COMING SOON</span></span>
-        <span className="rounded-xl px-4 py-2 text-sm text-slate-300">Builder <span className="ml-2 text-[10px] text-slate-500">COMING SOON</span></span>
+        <a href="/" onClick={()=>setMenuOpen(false)} className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-white no-underline hover:bg-white/5">Home</a>
+        <a href="/dashboard" onClick={()=>setMenuOpen(false)} className="rounded-xl px-4 py-3 text-left text-sm text-slate-200 no-underline hover:bg-white/5">Dashboard</a>
+        <a href="/earn" onClick={()=>setMenuOpen(false)} className="rounded-xl px-4 py-3 text-left text-sm text-slate-200 no-underline hover:bg-white/5">Earn & Tasks</a>
+        <a href="/trade" onClick={()=>setMenuOpen(false)} className="rounded-xl px-4 py-3 text-left text-sm text-cyan-200 no-underline hover:bg-white/5">Trade · Core product</a>
+        <a href="/discover" onClick={()=>setMenuOpen(false)} className="rounded-xl px-4 py-3 text-left text-sm text-slate-200 no-underline hover:bg-white/5">Discover tokens</a>
+        <a href="/wallet" onClick={()=>setMenuOpen(false)} className="rounded-xl px-4 py-3 text-left text-sm text-slate-200 no-underline hover:bg-white/5">Wallet</a>
+        <a href="/academy" onClick={()=>setMenuOpen(false)} className="rounded-xl px-4 py-3 text-left text-sm text-slate-200 no-underline hover:bg-white/5">Academy</a>
+        <a href="/community" onClick={()=>setMenuOpen(false)} className="rounded-xl px-4 py-3 text-left text-sm text-slate-200 no-underline hover:bg-white/5">Community</a>
+        <a href="/profile" onClick={()=>setMenuOpen(false)} className="rounded-xl px-4 py-3 text-left text-sm text-slate-200 no-underline hover:bg-white/5">Profile</a>
+        {session && <><div className="my-1 border-t border-white/10"/><button onClick={() => {setMenuOpen(false);signOut();}} className="rounded-xl px-4 py-3 text-left text-sm text-rose-300 hover:bg-rose-400/10">Sign out</button></>}
         {session && <><div className="my-1 border-t border-white/10"/><button onClick={() => {setMenuOpen(false);signOut();}} className="rounded-xl px-4 py-3 text-left text-sm text-rose-300 hover:bg-rose-400/10">Sign out</button></>}
       </nav></div>}
 
