@@ -25,9 +25,33 @@ export default function Home() {
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false); });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
-    return () => listener.subscription.unsubscribe();
+    let mounted = true;
+    let subscription: { unsubscribe: () => void } | null = null;
+    try {
+      const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+        if (mounted) setSession(next);
+      });
+      subscription = data.subscription;
+      supabase.auth.getSession()
+        .then(({ data: sessionData, error }) => {
+          if (!mounted) return;
+          if (error) setNotice("Could not restore your session. Please sign in again.");
+          setSession(sessionData.session);
+          setLoading(false);
+        })
+        .catch(() => {
+          if (!mounted) return;
+          setNotice("Could not connect to your saved session. Please refresh or sign in again.");
+          setLoading(false);
+        });
+    } catch {
+      setNotice("NOVA could not start its sign-in service in this browser. Please refresh or try Chrome.");
+      setLoading(false);
+    }
+    return () => {
+      mounted = false;
+      subscription?.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
