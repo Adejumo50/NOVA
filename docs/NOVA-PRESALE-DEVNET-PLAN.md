@@ -13,6 +13,8 @@ Status: approved product direction; token sale economics and launch conditions r
 - Presale allocation: 10% of planned supply = 1,000,000,000 NOVA (provisional)
 - Airdrop allocation: 15% = 1,500,000,000 NOVA (provisional)
 - NOVA Points (NP) remain separate from NOVA tokens. No automatic conversion is promised.
+- Treasury control: multisignature treasury; critical treasury actions require multiple authorised approvals.
+- Development network: Solana Devnet for token, presale, airdrop and transaction testing; Mainnet is a separate launch environment requiring explicit release gates.
 
 ## Proposed presale design
 
@@ -129,7 +131,7 @@ Do not enable real-money presale until all of these are satisfied:
 2. Sale entity, custody, accepted payment asset, refund process and customer disclosures are documented.
 3. Final tokenomics, pricing, allocation split, caps, dates and vesting are approved and publicly disclosed.
 4. Independent smart-contract audit and remediation are complete.
-5. Treasury and administrative authority controls (preferably multisignature) are tested.
+5. Multisignature treasury and administrative authority controls are configured, independently tested and documented.
 6. Monitoring, incident response, support and accounting are ready.
 7. Mainnet token mint and sale program are independently verified and clearly published.
 
