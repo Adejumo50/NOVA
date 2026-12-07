@@ -89,17 +89,17 @@ export default function Home() {
   }
 
   return (
-    <main id="main-content" className="min-h-screen pb-12">
+    <main id="main-content" className="nova-app-shell">
       <NovaNav />
       <section className="shell pt-6 sm:pt-10">
-        <div className="relative isolate overflow-hidden rounded-[28px] border border-violet-300/15 bg-[#0d172a]/90 px-5 py-8 shadow-2xl shadow-violet-950/15 sm:px-9 sm:py-12 lg:px-12 lg:py-14">
+        <div className="nova-hero relative isolate overflow-hidden rounded-[28px] border border-violet-300/15 bg-[#0d172a]/90 px-5 py-8 shadow-2xl shadow-violet-950/15 sm:px-9 sm:py-12 lg:px-12 lg:py-14">
           <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-80 w-80 rounded-full bg-violet-500/20 blur-3xl"/>
           <div className="pointer-events-none absolute -bottom-32 right-1/3 -z-10 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl"/>
           <div className="grid gap-9 lg:grid-cols-[1.2fr_.8fr] lg:items-center">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[.06] px-3 py-1.5 text-[9px] font-extrabold tracking-[.18em] text-cyan-100"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300"/> THE NOVA ECOSYSTEM</span>
-              <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[1.06] tracking-tight sm:text-6xl">One place to <span className="gradient-text">learn, explore</span> and build in Web3.</h1>
-              <p className="muted mt-5 max-w-xl text-sm leading-7 sm:text-base">Discover the Solana ecosystem, grow your skills, complete community quests and follow your NOVA Points — with clear tools and safety at every step.</p>
+              <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[1.06] tracking-tight sm:text-6xl">Swap, learn and grow in the <span className="gradient-text">NOVA ecosystem.</span></h1>
+              <p className="muted mt-5 max-w-xl text-sm leading-7 sm:text-base">Explore Solana, practise swaps, complete quests and build your Web3 skills in one connected space.</p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <a href={session ? "/dashboard" : "#join-nova"} className="primary-btn min-h-12 no-underline">{session ? "Open your dashboard" : "Join NOVA"} <ArrowRight size={17}/></a>
                 <Link href="/discover" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[.03] px-5 py-3 text-sm font-semibold text-white no-underline transition hover:bg-white/[.07]">Explore ecosystem <ArrowUpRight size={16}/></Link>
@@ -147,9 +147,9 @@ export default function Home() {
       </section>
 
       <section className="shell mt-12 sm:mt-16">
-        <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="nova-eyebrow">ONE CONNECTED ECOSYSTEM</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">Everything has its own space.</h2><p className="muted mt-2 max-w-xl text-sm leading-6">Move between learning, earning, discovery and community without losing your place.</p></div><span className="hidden items-center gap-2 text-xs text-slate-500 sm:inline-flex"><BookOpen size={15}/> Built to grow with you</span></div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {spaces.map(({title,description,href,icon:Icon,tone,tag}) => <Link key={href} href={href} className="group rounded-2xl border border-white/[.08] bg-[#0d1526]/75 p-5 no-underline transition duration-200 hover:-translate-y-0.5 hover:border-violet-300/25 hover:bg-[#111d33]">
+        <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="nova-eyebrow">ONE CONNECTED ECOSYSTEM</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">Explore the NOVA ecosystem.</h2><p className="muted mt-2 max-w-xl text-sm leading-6">Choose a space below. Your NOVA tools are organised to make every step easy.</p></div><span className="hidden items-center gap-2 text-xs text-slate-500 sm:inline-flex"><BookOpen size={15}/> Built to grow with you</span></div>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {spaces.map(({title,description,href,icon:Icon,tone,tag}) => <Link key={href} href={href} className="nova-feature-card group rounded-2xl border border-white/[.08] bg-[#0d1526]/75 p-5 no-underline transition duration-200 hover:-translate-y-0.5 hover:border-violet-300/25 hover:bg-[#111d33]">
             <div className="flex items-start justify-between gap-3"><span className={`grid h-11 w-11 place-items-center rounded-xl ${tone}`}><Icon size={20}/></span><span className="rounded-full border border-white/[.08] px-2.5 py-1 text-[9px] font-bold tracking-wider text-slate-500">{tag}</span></div>
             <h3 className="mt-4 font-bold text-white">{title}</h3><p className="muted mt-2 min-h-[48px] text-xs leading-6">{description}</p><span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-violet-200 transition group-hover:text-white">Open space <ArrowUpRight size={14}/></span>
           </Link>)}
